@@ -1,8 +1,8 @@
 package xyz.voroniyx.deathtotem.commands;
 
 import com.mojang.brigadier.CommandDispatcher;
-import com.mojang.brigadier.arguments.BoolArgumentType;
-import com.mojang.brigadier.arguments.StringArgumentType;
+import net.minecraft.commands.arguments.BooleanArgument;
+import net.minecraft.commands.arguments.StringArgument;
 import com.mojang.brigadier.context.CommandContext;
 import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandSourceStack;
@@ -11,6 +11,7 @@ import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.TextColor;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.permissions.PermissionCheck;
 import net.minecraft.server.permissions.Permissions;
 import org.apache.commons.lang3.NotImplementedException;
 import xyz.voroniyx.deathtotem.DeathTotemMod;
@@ -32,16 +33,16 @@ public class ConfigCommand extends BaseCommand {
     public void register(CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(
                 Commands.literal("tiab")
-                        .requires(source -> source.permissions().hasPermission(Permissions.COMMANDS_OWNER))
+                        .requires(Commands.hasPermission(new PermissionCheck.Require(Permissions.COMMANDS_OWNER)))
                         .then(
                                 Commands.literal("config")
                                         .then(Commands.literal(OPTION_ENABLE_TOTEM_CONSUME)
-                                                .then(Commands.argument("value", BoolArgumentType.bool())
+                                                .then(Commands.argument("value", BooleanArgument.bool())
                                                         .executes(this::executeUpdateTotemConsume)
                                                 )
                                         )
                                         .then(Commands.literal(OPTION_CONSUME_ONLY_WHEN_LAST)
-                                                .then(Commands.argument("value", BoolArgumentType.bool())
+                                                .then(Commands.argument("value", BooleanArgument.bool())
                                                         .executes(this::executeUpdateConsumeOnlyWhenLastTotemUsed)
                                                 )
                                         )
@@ -53,17 +54,17 @@ public class ConfigCommand extends BaseCommand {
                                 Commands.literal("override")
                                         .then(Commands.argument("player", EntityArgument.player())
                                                 .then(Commands.literal(OPTION_ENABLE_TOTEM_CONSUME)
-                                                        .then(Commands.argument("value", BoolArgumentType.bool())
+                                                        .then(Commands.argument("value", BooleanArgument.bool())
                                                                 .executes(ctx -> executeBoolPlayerOverride(ctx, OPTION_ENABLE_TOTEM_CONSUME))
                                                         )
                                                 )
                                                 .then(Commands.literal(OPTION_CONSUME_ONLY_WHEN_LAST)
-                                                        .then(Commands.argument("value", BoolArgumentType.bool())
+                                                        .then(Commands.argument("value", BooleanArgument.bool())
                                                                 .executes(ctx -> executeBoolPlayerOverride(ctx, OPTION_CONSUME_ONLY_WHEN_LAST))
                                                         )
                                                 )
                                                 .then(Commands.literal(OPTION_TRIGGERING_TOTEM_NAME)
-                                                        .then(Commands.argument("value", StringArgumentType.greedyString())
+                                                        .then(Commands.argument("value", StringArgument.greedyString())
                                                                 .executes(this::executeTriggeringTotemNameOverride)
                                                         )
                                                 )
@@ -75,7 +76,7 @@ public class ConfigCommand extends BaseCommand {
     private int executeUpdateTotemConsume(CommandContext<CommandSourceStack> ctx) {
         try {
             CommandSourceStack source = ctx.getSource();
-            boolean newValue = BoolArgumentType.getBool(ctx, "value");
+            boolean newValue = BooleanArgument.getBool(ctx, "value");
 
             var config = DeathTotemMod.CONFIG.getData();
             config.EnableTotemConsume = newValue;
@@ -97,7 +98,7 @@ public class ConfigCommand extends BaseCommand {
     private int executeUpdateConsumeOnlyWhenLastTotemUsed(CommandContext<CommandSourceStack> ctx) {
         try {
             CommandSourceStack source = ctx.getSource();
-            boolean newValue = BoolArgumentType.getBool(ctx, "value");
+            boolean newValue = BooleanArgument.getBool(ctx, "value");
 
             var config = DeathTotemMod.CONFIG.getData();
             config.TotemConsumeOnlyWhenLastTotemUsed = newValue;
@@ -181,7 +182,7 @@ public class ConfigCommand extends BaseCommand {
         try {
             CommandSourceStack source = ctx.getSource();
             ServerPlayer player = EntityArgument.getPlayer(ctx, "player");
-            boolean newValue = BoolArgumentType.getBool(ctx, "value");
+            boolean newValue = BooleanArgument.getBool(ctx, "value");
 
             var config = DeathTotemMod.CONFIG.getData();
 
@@ -209,7 +210,7 @@ public class ConfigCommand extends BaseCommand {
         try {
             CommandSourceStack source = ctx.getSource();
             ServerPlayer player = EntityArgument.getPlayer(ctx, "player");
-            String newValue = StringArgumentType.getString(ctx, "value");
+            String newValue = StringArgument.getString(ctx, "value");
 
             var config = DeathTotemMod.CONFIG.getData();
 
